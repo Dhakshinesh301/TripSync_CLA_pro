@@ -1,28 +1,53 @@
+
 import java.io.*;
 import java.util.ArrayList;
 
 public class BookingRepository {
-    private static final String FILE = "bookings.csv";
 
+    static final String FILE_NAME = "bookings.dat";
+
+    // Read bookings from file
     @SuppressWarnings("unchecked")
     public static ArrayList<Booking> read() {
-        File file = new File(FILE);
-        if (!file.exists()) return new ArrayList<>();
 
-        try (ObjectInputStream in = new ObjectInputStream(new FileInputStream(file))) {
-            return (ArrayList<Booking>) in.readObject();
-        } catch (IOException | ClassNotFoundException e) {
-            System.out.println("Could not read bookings: " + e.getMessage());
+        File file = new File(FILE_NAME);
+
+        if (!file.exists()) {
+            return new ArrayList<>();
+        }
+
+        try {
+            ObjectInputStream in =
+                    new ObjectInputStream(
+                            new FileInputStream(FILE_NAME));
+
+            ArrayList<Booking> list =
+                    (ArrayList<Booking>) in.readObject();
+
+            in.close();
+
+            return list;
+
+        } catch (Exception e) {
+            System.out.println("Error reading file.");
             return new ArrayList<>();
         }
     }
 
+    // Write bookings into file
     public static void write(ArrayList<Booking> list) {
-        try (ObjectOutputStream out =
-                 new ObjectOutputStream(new FileOutputStream(FILE))) {
+
+        try {
+            ObjectOutputStream out =
+                    new ObjectOutputStream(
+                            new FileOutputStream(FILE_NAME));
+
             out.writeObject(list);
+
+            out.close();
+
         } catch (IOException e) {
-            System.out.println("Could not save bookings: " + e.getMessage());
+            System.out.println("Error writing file.");
         }
     }
 }
